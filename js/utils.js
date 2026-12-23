@@ -101,14 +101,14 @@
 
     // تنسيق المبلغ المالي حسب إعدادات العملة
     function formatMoney(amount, includeCurrency = true) {
-        const settings = global.AccountingApp.Storage ? global.AccountingApp.Storage.getSettings() : { currency: 'SAR', currencySymbol: 'ر.س' };
+        const settings = global.AccountingApp.Storage ? global.AccountingApp.Storage.getSettings() : { currency: 'EGP', currencySymbol: 'ج.م' };
         const value = round2(amount);
         const formatted = value.toLocaleString('en-US', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
         if (!includeCurrency) return formatted;
-        const symbol = settings.currencySymbol || settings.currency || 'ر.س';
+        const symbol = settings.currencySymbol || settings.currency || 'ج.م';
         return `${formatted} ${symbol}`;
     }
 
