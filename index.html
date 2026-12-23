@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المحاسبة والإدارة المالية المتكامل</title>
+    <!-- ملفات التنسيق الأساسية وتنسيقات الطباعة -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+    <!-- الحاوية الرئيسية للتطبيق -->
+    <div id="appShell" class="app-shell">
+        <!-- طبقة التعتيم للقائمة الجانبية في الشاشات الصغيرة -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- القائمة الجانبية للتنقل -->
+        <aside id="sidebar" class="sidebar" aria-label="القائمة الرئيسية">
+            <!-- شعار وهوية المنشأة -->
+            <div class="sidebar-brand">
+                <div id="brandLogoBox" class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19h16M6 16v-5M10 16V8M14 16v-3M18 16V6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <strong id="sidebarBusinessName">المنظومة المحاسبية</strong>
+                    <span id="sidebarBusinessTag">نظام مالي متكامل</span>
+                </div>
+                <button type="button" id="sidebarCloseBtn" class="icon-btn mobile-only" aria-label="إغلاق القائمة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <!-- روابط التنقل المصنفة -->
+            <nav id="sidebarNav" class="sidebar-nav">
+                <div class="nav-group">
+                    <div class="nav-group-title">الرئيسية</div>
+                    <button type="button" class="nav-item active" data-route="dashboard">
+                        <span class="nav-icon" data-icon="dashboard"></span>
+                        <span>لوحة التحكم</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">العمليات التجارية</div>
+                    <button type="button" class="nav-item" data-route="invoices">
+                        <span class="nav-icon" data-icon="invoice"></span>
+                        <span>الفواتير المالية</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="customers">
+                        <span class="nav-icon" data-icon="users"></span>
+                        <span>حسابات العملاء</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="suppliers">
+                        <span class="nav-icon" data-icon="truck"></span>
+                        <span>حسابات الموردين</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="inventory">
+                        <span class="nav-icon" data-icon="box"></span>
+                        <span>إدارة المخزون</span>
+                        <span id="lowStockBadge" class="nav-badge hidden">0</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">الإدارة المالية</div>
+                    <button type="button" class="nav-item" data-route="finance">
+                        <span class="nav-icon" data-icon="wallet"></span>
+                        <span>الخزينة والبنوك والسندات</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="assets">
+                        <span class="nav-icon" data-icon="building"></span>
+                        <span>الأصول الثابتة والإهلاك</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="taxes">
+                        <span class="nav-icon" data-icon="percent"></span>
+                        <span>إدارة الضرائب</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">المحاسبة والتقارير</div>
+                    <button type="button" class="nav-item" data-route="journal">
+                        <span class="nav-icon" data-icon="book"></span>
+                        <span>القيود اليومية</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="accounts">
+                        <span class="nav-icon" data-icon="tree"></span>
+                        <span>دليل الحسابات</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="reports">
+                        <span class="nav-icon" data-icon="chart"></span>
+                        <span>التقارير المحاسبية</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="comparisons">
+                        <span class="nav-icon" data-icon="compare"></span>
+                        <span>المقارنات المالية</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">النظام</div>
+                    <button type="button" class="nav-item" data-route="settings">
+                        <span class="nav-icon" data-icon="settings"></span>
+                        <span>الإعدادات العامة</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="backup">
+                        <span class="nav-icon" data-icon="database"></span>
+                        <span>النسخ الاحتياطي</span>
+                    </button>
+                    <button type="button" class="nav-item" data-route="activity">
+                        <span class="nav-icon" data-icon="history"></span>
+                        <span>سجل النشاط</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- تذييل القائمة الجانبية -->
+            <div class="sidebar-footer">
+                <div class="storage-indicator">
+                    <span class="status-dot"></span>
+                    <span>حفظ محلي نشط</span>
+                </div>
+                <span id="sidebarCurrency" class="currency-pill">SAR</span>
+            </div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <div class="main-area">
+            <!-- الشريط العلوي -->
+            <header class="topbar">
+                <div class="topbar-right">
+                    <button type="button" id="menuToggleBtn" class="icon-btn mobile-only" aria-label="فتح القائمة">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+                    </button>
+                    <div class="page-heading">
+                        <h1 id="pageTitle">لوحة التحكم الرئيسية</h1>
+                        <p id="pageSubtitle">ملخص الأداء المالي والإحصائيات الفورية</p>
+                    </div>
+                </div>
+
+                <div class="topbar-left">
+                    <div id="balanceCheckPill" class="balance-pill ok" title="حالة توازن ميزان المراجعة">
+                        <span class="dot"></span>
+                        <span>ميزان متوازن</span>
+                    </div>
+                    <div id="topbarDate" class="topbar-date"></div>
+                    <div class="quick-actions-wrap">
+                        <button type="button" id="quickAddBtn" class="btn btn-primary btn-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+                            <span>إضافة سريعة</span>
+                        </button>
+                        <div id="quickAddMenu" class="dropdown-menu hidden">
+                            <button type="button" data-quick="sales_invoice">فاتورة بيع جديدة</button>
+                            <button type="button" data-quick="purchase_invoice">فاتورة شراء جديدة</button>
+                            <button type="button" data-quick="journal_entry">قيد يومي جديد</button>
+                            <button type="button" data-quick="receipt_voucher">سند قبض جديد</button>
+                            <button type="button" data-quick="payment_voucher">سند صرف جديد</button>
+                            <button type="button" data-quick="new_customer">عميل جديد</button>
+                            <button type="button" data-quick="new_supplier">مورد جديد</button>
+                            <button type="button" data-quick="new_product">صنف / منتج جديد</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- الحاوية الديناميكية للصفحات -->
+            <main id="viewContainer" class="view-container"></main>
+        </div>
+    </div>
+
+    <!-- حاوية الطباعة المخصصة للفواتير والكشوف والتقارير -->
+    <div id="printContainer" class="print-container" aria-hidden="true"></div>
+
+    <!-- حاوية النوافذ المنبثقة -->
+    <div id="modalRoot" class="modal-root hidden" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div id="modalDialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <h2 id="modalTitle">عنوان النافذة</h2>
+                <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="إغلاق">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <div id="modalBody" class="modal-body"></div>
+            <div id="modalFooter" class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- حاوية إشعارات النظام -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- ملفات الجافاسكريبت مرتبة حسب الاعتمادية -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/accounting.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/modules/dashboard.js"></script>
+    <script src="js/modules/journal.js"></script>
+    <script src="js/modules/invoices.js"></script>
+    <script src="js/modules/parties.js"></script>
+    <script src="js/modules/inventory.js"></script>
+    <script src="js/modules/accounts.js"></script>
+    <script src="js/modules/finance.js"></script>
+    <script src="js/modules/taxes.js"></script>
+    <script src="js/modules/reports.js"></script>
+    <script src="js/modules/comparisons.js"></script>
+    <script src="js/modules/settings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
