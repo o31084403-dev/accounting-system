@@ -226,7 +226,7 @@
 
         if (bizNameEl) bizNameEl.textContent = settings.businessName || 'المنظومة المحاسبية';
         if (bizTagEl) bizTagEl.textContent = settings.businessTag || 'نظام مالي متكامل';
-        if (currEl) currEl.textContent = settings.currency || 'SAR';
+        if (currEl) currEl.textContent = settings.currency || 'EGP';
         if (logoBox) {
             if (settings.businessLogo) {
                 logoBox.innerHTML = `<img src="${escapeHtml(settings.businessLogo)}" alt="شعار المنشأة">`;
