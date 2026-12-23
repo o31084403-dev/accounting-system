@@ -72,10 +72,10 @@
             businessAddress: '',
             commercialRegister: '',
             taxNumber: '',
-            currency: 'SAR',
-            currencySymbol: 'ر.س',
+            currency: 'EGP',
+            currencySymbol: 'ج.م',
             taxEnabled: true,
-            defaultTaxRate: 15,
+            defaultTaxRate: 14,
             invoicePrefixSales: 'SAL-',
             invoicePrefixPurchase: 'PUR-',
             invoicePrefixSalesReturn: 'SRN-',
@@ -104,7 +104,7 @@
             fixedAssets: [],
             depreciations: [],
             taxRates: [
-                { id: 'tax_vat_15', name: 'ضريبة القيمة المضافة القياسية', rate: 15, isDefault: true, active: true },
+                { id: 'tax_vat_14', name: 'ضريبة القيمة المضافة القياسية', rate: 14, isDefault: true, active: true },
                 { id: 'tax_vat_0', name: 'ضريبة صفرية / معفاة', rate: 0, isDefault: false, active: true }
             ],
             taxSettlements: [],
