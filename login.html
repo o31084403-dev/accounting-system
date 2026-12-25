@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | نظام المحاسبة والإدارة المالية</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-body">
+    <!-- خلفية زخرفية -->
+    <div class="login-bg" aria-hidden="true">
+        <span class="bg-glow glow-1"></span>
+        <span class="bg-glow glow-2"></span>
+        <span class="bg-grid"></span>
+    </div>
+
+    <main class="login-shell">
+        <!-- لوحة الترحيب والتعريف بالنظام -->
+        <section class="login-hero" aria-label="تعريف بالنظام">
+            <div class="hero-brand">
+                <div id="heroLogoBox" class="hero-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19h16M6 16v-5M10 16V8M14 16v-3M18 16V6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="hero-brand-text">
+                    <strong id="heroBusinessName">المنظومة المحاسبية</strong>
+                    <span id="heroBusinessTag">نظام مالي متكامل</span>
+                </div>
+            </div>
+
+            <div class="hero-copy">
+                <h1>نظام محاسبي متكامل<br>يدير أموالك بدقة واحترافية</h1>
+                <p>فواتير، مخزون، خزينة، ضرائب، وتقارير مالية لحظية — كل شيء في مكان واحد آمن.</p>
+            </div>
+
+            <ul class="hero-features">
+                <li>
+                    <span class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>قيود يومية متوازنة تلقائياً مع دليل حسابات كامل</span>
+                </li>
+                <li>
+                    <span class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>تقارير مالية وقوائم دخل وميزانيات قابلة للطباعة والتصدير</span>
+                </li>
+                <li>
+                    <span class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span>بياناتك محفوظة محلياً على جهازك مع نظام مستخدمين وصلاحيات</span>
+                </li>
+            </ul>
+
+            <div class="hero-foot">
+                <span class="hero-dot"></span>
+                <span>اتصال محلي آمن — لا يتم إرسال أي بيانات للخارج</span>
+            </div>
+        </section>
+
+        <!-- لوحة تسجيل الدخول -->
+        <section class="login-panel" aria-label="تسجيل الدخول">
+            <div class="login-card">
+                <div class="login-card-head">
+                    <div class="login-mobile-brand">
+                        <div id="mobileLogoBox" class="hero-logo small" aria-hidden="true"></div>
+                    </div>
+                    <h2>تسجيل الدخول</h2>
+                    <p>أهلاً بعودتك 👋 أدخل بياناتك للوصول إلى لوحة التحكم</p>
+                </div>
+
+                <div id="loginAlert" class="login-alert hidden" role="alert"></div>
+
+                <div id="defaultHint" class="login-hint hidden">
+                    <strong>أول استخدام للنظام؟</strong>
+                    <span>اسم المستخدم: <code class="num">admin</code> — كلمة المرور: <code class="num">admin123</code></span>
+                    <span class="hint-note">يُنصح بتغيير كلمة المرور من إعدادات الحساب بعد الدخول.</span>
+                </div>
+
+                <form id="loginForm" class="login-form" novalidate autocomplete="on">
+                    <div class="field">
+                        <label class="field-label" for="loginUsername">اسم المستخدم</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <input type="text" id="loginUsername" name="username" class="input" placeholder="أدخل اسم المستخدم"
+                                autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="loginPassword">كلمة المرور</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-linecap="round"/></svg>
+                            </span>
+                            <input type="password" id="loginPassword" name="password" class="input has-toggle" placeholder="أدخل كلمة المرور"
+                                autocomplete="current-password" maxlength="100" required>
+                            <button type="button" id="togglePasswordBtn" class="input-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">
+                                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-row">
+                        <label class="remember-check">
+                            <input type="checkbox" id="rememberMe" name="remember">
+                            <span>تذكرني على هذا الجهاز</span>
+                        </label>
+                        <button type="button" id="forgotPasswordBtn" class="link-btn">نسيت كلمة المرور؟</button>
+                    </div>
+
+                    <button type="submit" id="loginSubmitBtn" class="submit-btn">
+                        <span class="submit-label">دخول إلى النظام</span>
+                        <span class="submit-spinner hidden" aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div id="forgotBox" class="forgot-box hidden"></div>
+
+                <div class="login-card-foot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>جميع البيانات محفوظة محلياً في متصفحك ولا تُرسل لأي جهة خارجية</span>
+                </div>
+            </div>
+
+            <p class="login-copy">© <span id="copyYear"></span> <span id="copyName">نظام المحاسبة والإدارة المالية</span></p>
+        </section>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
