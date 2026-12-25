@@ -1,5 +1,59 @@
-/* متغيرات نظام التصميم الداكن والألوان الأساسية */
-:root {
+/* متغيرات نظام التصميم: فاتح (أبيض وأخضر افتراضياً) مع دعم الوضع الداكن */
+:root,
+[data-theme="light"] {
+    --bg-base: #f4f7f5;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f0f5f2;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #e6efe9;
+
+    --border-color: #d8e2dc;
+    --border-strong: #bfcec4;
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+
+    --primary: #16a34a;
+    --primary-hover: #15803d;
+    --primary-soft: rgba(22, 163, 74, 0.12);
+    --primary-border: rgba(22, 163, 74, 0.35);
+
+    --info: #0284c7;
+    --info-soft: rgba(2, 132, 199, 0.12);
+
+    --success: #16a34a;
+    --success-soft: rgba(22, 163, 74, 0.12);
+
+    --warning: #d97706;
+    --warning-soft: rgba(217, 119, 6, 0.12);
+
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+
+    --topbar-bg: rgba(255, 255, 255, 0.92);
+    --brand-gradient: linear-gradient(135deg, #22c55e, #15803d);
+    --brand-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    --scrollbar-thumb: #b9c9be;
+    --scrollbar-thumb-hover: #96ab9d;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+    --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.16);
+
+    --sidebar-width: 268px;
+    --topbar-height: 72px;
+    --transition: 0.18s ease;
+    --font-family: 'Segoe UI', 'Cairo', 'Tajawal', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+}
+
+[data-theme="dark"] {
     --bg-base: #0b1120;
     --bg-surface: #111827;
     --bg-elevated: #172133;
@@ -32,18 +86,15 @@
     --danger-hover: #dc2626;
     --danger-soft: rgba(239, 68, 68, 0.14);
 
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
+    --topbar-bg: rgba(17, 24, 39, 0.92);
+    --brand-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    --brand-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    --scrollbar-thumb: #2b3a55;
+    --scrollbar-thumb-hover: #3b4f72;
 
     --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
-
-    --sidebar-width: 268px;
-    --topbar-height: 72px;
-    --transition: 0.18s ease;
-    --font-family: 'Segoe UI', 'Cairo', 'Tajawal', system-ui, -apple-system, Tahoma, Arial, sans-serif;
 }
 
 /* إعادة تعيين عامة */
@@ -83,7 +134,7 @@ button, input, select, textarea {
     color: inherit;
 }
 
-/* شريط تمرير متناسق مع الوضع الداكن */
+/* شريط تمرير متناسق مع السمة الحالية */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -92,11 +143,11 @@ button, input, select, textarea {
     background: var(--bg-base);
 }
 ::-webkit-scrollbar-thumb {
-    background: #2b3a55;
+    background: var(--scrollbar-thumb);
     border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #3b4f72;
+    background: var(--scrollbar-thumb-hover);
 }
 
 /* فئات مساعدة عامة */
@@ -176,14 +227,14 @@ button, input, select, textarea {
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: var(--brand-gradient);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     flex-shrink: 0;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    box-shadow: var(--brand-shadow);
 }
 .brand-logo svg {
     width: 22px;
@@ -322,7 +373,7 @@ button, input, select, textarea {
 /* الشريط العلوي */
 .topbar {
     min-height: var(--topbar-height);
-    background: rgba(17, 24, 39, 0.92);
+    background: var(--topbar-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border-color);
     padding: 12px 24px;
@@ -333,6 +384,40 @@ button, input, select, textarea {
     position: sticky;
     top: 0;
     z-index: 25;
+}
+
+/* زر التبديل بين الوضع الفاتح (أبيض وأخضر) والداكن */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+    white-space: nowrap;
+}
+.theme-toggle-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--primary-border);
+    color: var(--primary);
+}
+.theme-toggle-btn .theme-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.theme-toggle-btn .theme-icon svg {
+    width: 16px;
+    height: 16px;
 }
 .topbar-right {
     display: flex;
@@ -1324,7 +1409,7 @@ table.data-table tfoot td, table.data-table tfoot th {
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: var(--brand-gradient);
     color: #fff;
     font-weight: 800;
     font-size: 14px;
@@ -1332,7 +1417,7 @@ table.data-table tfoot td, table.data-table tfoot th {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    box-shadow: var(--brand-shadow);
 }
 .user-avatar.sm {
     width: 32px;

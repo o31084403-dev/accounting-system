@@ -7,6 +7,8 @@
     <!-- ملفات التنسيق الأساسية وتنسيقات الطباعة -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/print.css" media="print">
+    <!-- تهيئة السمة (فاتح: أبيض وأخضر افتراضياً / داكن) قبل الرسم -->
+    <script src="js/theme.js"></script>
     <!-- حماية الصفحة: إعادة التوجيه لصفحة تسجيل الدخول قبل رسم أي محتوى -->
     <script>
         (function () {
@@ -174,6 +176,10 @@
                 </div>
 
                 <div class="topbar-left">
+                    <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="تبديل السمة">
+                        <span class="theme-icon" aria-hidden="true"></span>
+                        <span class="theme-label">داكن</span>
+                    </button>
                     <div id="balanceCheckPill" class="balance-pill ok" title="حالة توازن ميزان المراجعة">
                         <span class="dot"></span>
                         <span>ميزان متوازن</span>
