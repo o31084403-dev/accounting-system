@@ -241,6 +241,26 @@
             lowBadge.classList.toggle('hidden', lowCount === 0);
         }
 
+        // تحديث شريحة المستخدم الحالي أسفل القائمة الجانبية
+        const auth = global.AccountingApp.Auth;
+        if (auth) {
+            const user = auth.currentUser();
+            const nameEl = document.getElementById('userChipName');
+            const roleEl = document.getElementById('userChipRole');
+            const avatarEl = document.getElementById('userAvatar');
+            if (user) {
+                const roleInfo = auth.ROLES[user.role];
+                const displayName = user.name || user.username;
+                if (nameEl) nameEl.textContent = displayName;
+                if (roleEl) roleEl.textContent = roleInfo ? roleInfo.label : user.role;
+                if (avatarEl) avatarEl.textContent = (displayName.trim().charAt(0) || 'م').toUpperCase();
+            } else {
+                if (nameEl) nameEl.textContent = 'غير مسجل';
+                if (roleEl) roleEl.textContent = '—';
+                if (avatarEl) avatarEl.textContent = '؟';
+            }
+        }
+
         const trial = global.AccountingApp.Accounting.getTrialBalance();
         if (balancePill) {
             balancePill.className = `balance-pill ${trial.isBalanced ? 'ok' : 'err'}`;

@@ -197,6 +197,8 @@
     function renderBackup(container) {
         const db = Storage.getDb();
         const usedKb = Storage.getStorageUsageKb();
+        // استعادة النسخ وإعادة ضبط النظام متاحان لمدير النظام فقط
+        const isAdmin = Boolean(global.AccountingApp.Auth && global.AccountingApp.Auth.isAdmin());
 
         container.innerHTML = `
             <div class="grid grid-kpi mb-3">
@@ -206,7 +208,7 @@
                 <div class="kpi-card accent-amber"><span class="kpi-label">المساحة المستخدمة</span><div class="kpi-value num">${usedKb} KB</div><div class="kpi-meta">آخر تحديث: ${formatDateTime(db.updatedAt)}</div></div>
             </div>
 
-            <div class="grid grid-2">
+            <div class="${isAdmin ? 'grid grid-2' : 'grid'}">
                 <div class="card">
                     <div class="card-header"><div class="card-title">تصدير نسخة احتياطية كاملة (JSON)</div></div>
                     <div class="card-body">
@@ -215,6 +217,7 @@
                     </div>
                 </div>
 
+                ${isAdmin ? `
                 <div class="card">
                     <div class="card-header"><div class="card-title">استعادة البيانات من ملف نسخة احتياطية</div></div>
                     <div class="card-body">
@@ -225,16 +228,20 @@
                         </label>
                         <div id="backupStatusBox" class="mt-3"></div>
                     </div>
-                </div>
+                </div>` : `
+                <div class="alert alert-info">
+                    <span>تصدير النسخ الاحتياطية متاح لجميع المستخدمين. أما استعادة النسخ أو إعادة ضبط النظام فمتاحة لمدير النظام فقط.</span>
+                </div>`}
             </div>
 
+            ${isAdmin ? `
             <div class="card mt-3">
                 <div class="card-header"><div class="card-title text-danger">منطقة الخطر — إعادة ضبط النظام</div></div>
                 <div class="card-body flex items-center justify-between flex-wrap gap-2">
                     <p class="text-secondary small">مسح كافة السجلات والعمليات المالية والعودة لقاعدة بيانات نظيفة بدليل الحسابات الافتراضي. ننصح بأخذ نسخة احتياطية أولاً.</p>
                     <button type="button" class="btn btn-outline-danger btn-sm" id="resetSystemBtn">إعادة ضبط المصنع</button>
                 </div>
-            </div>
+            </div>` : ''}
         `;
 
         container.querySelector('#exportBackupBtn').addEventListener('click', () => {
@@ -245,7 +252,8 @@
             UI.showToast('تم تنزيل ملف النسخة الاحتياطية بنجاح.', 'success');
         });
 
-        container.querySelector('#importBackupInput').addEventListener('change', (e) => {
+        const importInput = container.querySelector('#importBackupInput');
+        if (importInput) importInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             e.target.value = '';
             if (!file) return;
@@ -275,7 +283,8 @@
             reader.readAsText(file, 'utf-8');
         });
 
-        container.querySelector('#resetSystemBtn').addEventListener('click', () => {
+        const resetBtn = container.querySelector('#resetSystemBtn');
+        if (resetBtn) resetBtn.addEventListener('click', () => {
             UI.confirmDialog({
                 title: 'تحذير: إعادة ضبط النظام',
                 message: 'سيتم حذف جميع الفواتير والقيود والعملاء والموردين والأصناف نهائياً ولا يمكن التراجع إلا عبر نسخة احتياطية. هل أنت متأكد تماماً؟',
@@ -304,7 +313,9 @@
             delete: { label: 'حذف', badge: 'badge-red' },
             print: { label: 'طباعة', badge: 'badge-slate' },
             export: { label: 'تصدير', badge: 'badge-info' },
-            restore: { label: 'استعادة', badge: 'badge-amber' }
+            restore: { label: 'استعادة', badge: 'badge-amber' },
+            login: { label: 'دخول', badge: 'badge-green' },
+            logout: { label: 'خروج', badge: 'badge-slate' }
         };
 
         container.innerHTML = `
@@ -346,6 +357,7 @@
                 columns: [
                     { label: 'التاريخ والوقت', render: (r) => `<span class="num small">${formatDateTime(r.timestamp)}</span>` },
                     { label: 'العملية', render: (r) => { const m = actionLabels[r.actionType] || { label: r.actionType, badge: 'badge-slate' }; return `<span class="badge ${m.badge}">${m.label}</span>`; } },
+                    { label: 'المستخدم', render: (r) => r.user ? escapeHtml(r.user) : '—' },
                     { label: 'القسم', render: (r) => escapeHtml(r.moduleName || '—') },
                     { label: 'الوصف التفصيلي', render: (r) => escapeHtml(r.description || '—') }
                 ],
@@ -357,7 +369,7 @@
         container.querySelector('#logSearch').addEventListener('input', (e) => { search = e.target.value; page = 1; draw(); });
         container.querySelector('#logType').addEventListener('change', (e) => { actionFilter = e.target.value; page = 1; draw(); });
         container.querySelector('#exportLogCsv').addEventListener('click', () => {
-            Utils.exportToCsv(`activity_log_${getTodayIso()}.csv`, ['التاريخ والوقت', 'نوع العملية', 'القسم', 'الوصف'], db.activityLog.map((l) => [l.timestamp, l.actionType, l.moduleName, l.description]));
+            Utils.exportToCsv(`activity_log_${getTodayIso()}.csv`, ['التاريخ والوقت', 'نوع العملية', 'المستخدم', 'القسم', 'الوصف'], db.activityLog.map((l) => [l.timestamp, l.actionType, l.user || '', l.moduleName, l.description]));
             UI.showToast('تم تصدير سجل النشاط.', 'success');
         });
     }

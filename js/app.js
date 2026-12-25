@@ -21,14 +21,29 @@
         comparisons: { title: 'المقارنات المالية', subtitle: 'مقارنة الفترات الشهرية والسنوية وحساب نسب التغير', render: (c) => Modules.Comparisons.render(c) },
         settings: { title: 'الإعدادات العامة', subtitle: 'تخصيص بيانات المنشأة والعملة والضرائب والمخزون', render: (c) => Modules.Settings.render(c) },
         backup: { title: 'النسخ الاحتياطي والاستعادة', subtitle: 'تصدير واستيراد قاعدة البيانات بصيغة JSON', render: (c) => Modules.Backup.render(c) },
-        activity: { title: 'سجل النشاط', subtitle: 'سجل كامل لجميع العمليات المنفذة داخل النظام', render: (c) => Modules.Activity.render(c) }
+        activity: { title: 'سجل النشاط', subtitle: 'سجل كامل لجميع العمليات المنفذة داخل النظام', render: (c) => Modules.Activity.render(c) },
+        users: { title: 'المستخدمون والصلاحيات', subtitle: 'إدارة حسابات الدخول والأدوار وكلمات المرور', render: (c) => Modules.Users.render(c) }
     };
+
+    // الصفحات المقصورة على دور معين (إدارة المستخدمين لمدير النظام فقط)
+    const ROUTE_MIN_ROLE = { users: 'admin' };
 
     let currentRoute = 'dashboard';
 
+    // التحقق من صلاحية المستخدم الحالي للوصول إلى صفحة معينة
+    function canAccessRoute(route) {
+        const required = ROUTE_MIN_ROLE[route];
+        if (!required) return true;
+        return Boolean(App.Auth && App.Auth.hasRole(required));
+    }
+
     // التنقل إلى قسم معين وإعادة رسم الواجهة
     function navigate(route) {
-        const target = ROUTES[route] ? route : 'dashboard';
+        let target = ROUTES[route] ? route : 'dashboard';
+        if (!canAccessRoute(target)) {
+            UI.showToast('ليس لديك صلاحية للوصول إلى هذه الصفحة.', 'warning');
+            target = 'dashboard';
+        }
         currentRoute = target;
 
         document.querySelectorAll('#sidebarNav .nav-item').forEach((btn) => {
@@ -78,12 +93,173 @@
         else if (action === 'new_product') Modules.Inventory.openProductModal(null, refreshCurrent);
     }
 
+    // رسالة مختصرة لأي خطأ في نموذج داخل نافذة منبثقة
+    function showFormError(errorBox, message) {
+        if (!errorBox) return;
+        if (!message) {
+            errorBox.textContent = '';
+            errorBox.classList.add('hidden');
+            return;
+        }
+        errorBox.textContent = message;
+        errorBox.classList.remove('hidden');
+    }
+
+    // نافذة إعدادات الحساب: تغيير كلمة المرور وتسجيل الخروج
+    function openAccountModal() {
+        const auth = App.Auth;
+        const user = auth ? auth.currentUser() : null;
+        if (!user) return;
+        const { escapeHtml } = Utils;
+        const displayName = user.name || user.username;
+        const roleInfo = auth.ROLES[user.role];
+        const roleLabel = roleInfo ? roleInfo.label : user.role;
+
+        UI.openModal({
+            title: 'إعدادات الحساب',
+            size: 'sm',
+            bodyHtml: `
+                <div class="account-summary">
+                    <span class="user-avatar">${escapeHtml((displayName.trim().charAt(0) || 'م').toUpperCase())}</span>
+                    <div class="account-summary-meta">
+                        <strong>${escapeHtml(displayName)}</strong>
+                        <span class="small text-muted">@${escapeHtml(user.username)} — ${escapeHtml(roleLabel)}</span>
+                    </div>
+                </div>
+                <form id="changePasswordForm" class="mt-3" autocomplete="off">
+                    <div class="grid" style="gap:12px">
+                        <div class="form-group">
+                            <label class="form-label">كلمة المرور الحالية<span class="req">*</span></label>
+                            <input type="password" name="currentPassword" class="form-control" required autocomplete="current-password">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">كلمة المرور الجديدة<span class="req">*</span></label>
+                            <input type="password" name="newPassword" class="form-control" required minlength="6" autocomplete="new-password">
+                            <span class="form-hint">6 أحرف على الأقل، ويفضل أن تكون خليطاً من الحروف والأرقام.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">تأكيد كلمة المرور الجديدة<span class="req">*</span></label>
+                            <input type="password" name="confirmPassword" class="form-control" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div id="changePasswordError" class="alert alert-danger mt-2 hidden"></div>
+                    <div class="mt-3 flex justify-between items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-ghost btn-sm" id="modalLogoutBtn">${Utils.getIcon('logout')}<span>تسجيل الخروج</span></button>
+                        <button type="submit" class="btn btn-primary" id="savePasswordBtn">${Utils.getIcon('lock')}<span>حفظ كلمة المرور</span></button>
+                    </div>
+                </form>
+            `,
+            onOpen: (dialog) => {
+                const form = dialog.querySelector('#changePasswordForm');
+                const errorBox = dialog.querySelector('#changePasswordError');
+                const saveBtn = dialog.querySelector('#savePasswordBtn');
+                const currentInput = form.querySelector('[name="currentPassword"]');
+                if (currentInput) currentInput.focus();
+
+                dialog.querySelector('#modalLogoutBtn').addEventListener('click', () => {
+                    UI.closeModal();
+                    handleLogout();
+                });
+
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(form);
+                    const currentPw = String(fd.get('currentPassword') || '');
+                    const newPw = String(fd.get('newPassword') || '');
+                    const confirmPw = String(fd.get('confirmPassword') || '');
+                    showFormError(errorBox, '');
+
+                    if (!currentPw) return showFormError(errorBox, 'يرجى إدخال كلمة المرور الحالية.');
+                    if (newPw !== confirmPw) return showFormError(errorBox, 'كلمتا المرور الجديدتان غير متطابقتين.');
+
+                    saveBtn.disabled = true;
+                    try {
+                        const result = await auth.changePassword(currentPw, newPw);
+                        if (!result.ok) {
+                            showFormError(errorBox, result.error);
+                            return;
+                        }
+                        Storage.logActivity('update', 'المستخدمون', `تغيير كلمة المرور للحساب (${user.username})`);
+                        Storage.saveDatabase();
+                        UI.closeModal();
+                        UI.showToast('تم تغيير كلمة المرور بنجاح.', 'success');
+                    } finally {
+                        saveBtn.disabled = false;
+                    }
+                });
+            }
+        });
+    }
+
+    // تسجيل الخروج من النظام بعد التأكيد
+    function handleLogout() {
+        const auth = App.Auth;
+        if (!auth) return;
+        const user = auth.currentUser();
+        UI.confirmDialog({
+            title: 'تسجيل الخروج',
+            message: 'هل تريد تسجيل الخروج من النظام؟ ستحتاج لإدخال اسم المستخدم وكلمة المرور مرة أخرى للدخول.',
+            confirmText: 'نعم، تسجيل الخروج',
+            cancelText: 'إلغاء',
+            danger: false,
+            onConfirm: () => {
+                if (user) {
+                    Storage.logActivity('logout', 'المستخدمون', `تسجيل خروج المستخدم ${user.name || user.username} (${user.username})`);
+                    Storage.saveDatabase();
+                }
+                auth.logout();
+                try {
+                    sessionStorage.setItem('smart_accounting_logout_flash', '1');
+                } catch (err) { /* تجاهل */ }
+                window.location.replace('login.html');
+            }
+        });
+    }
+
     // تهيئة التطبيق عند اكتمال تحميل الصفحة
     function initApp() {
+        const auth = App.Auth;
+        if (!auth) return;
+
+        // حماية الصفحة: لا يعمل النظام إلا بجلسة مستخدم صالحة
+        const currentUser = auth.requireAuth('login.html');
+        if (!currentUser) return;
+
         Storage.loadDatabase();
+
+        // تسجيل عملية الدخول مرة واحدة بعد التحويل من صفحة تسجيل الدخول
+        try {
+            if (sessionStorage.getItem('smart_accounting_just_logged_in') === '1') {
+                sessionStorage.removeItem('smart_accounting_just_logged_in');
+                Storage.logActivity('login', 'المستخدمون', `تسجيل دخول المستخدم ${currentUser.name || currentUser.username} (${currentUser.username})`);
+                Storage.saveDatabase();
+            }
+        } catch (err) { /* تجاهل */ }
+
         Accounting.recomputeInventory();
         hydrateNavIcons();
         UI.initModalEvents();
+
+        // إخفاء الوظائف المقصورة على مدير النظام عن بقية الأدوار
+        if (!auth.isAdmin()) {
+            document.querySelectorAll('[data-admin-only="true"]').forEach((el) => el.classList.add('hidden'));
+        }
+
+        // تجهيز زر تسجيل الخروج وشريحة الحساب
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.innerHTML = Utils.getIcon('logout');
+            logoutBtn.addEventListener('click', handleLogout);
+        }
+        const userChipBtn = document.getElementById('userChipBtn');
+        if (userChipBtn) userChipBtn.addEventListener('click', openAccountModal);
+
+        // تنبيه المستخدم إن كان لا يزال يستخدم كلمة المرور الافتراضية
+        if (currentUser.username === 'admin' && currentUser.mustChangePassword) {
+            setTimeout(() => {
+                UI.showToast('تنبيه: ما زلت تستخدم كلمة المرور الافتراضية. اضغط على اسمك أسفل القائمة الجانبية لتغييرها.', 'warning', 7000);
+            }, 900);
+        }
 
         // عرض التاريخ اليومي في الشريط العلوي
         const dateEl = document.getElementById('topbarDate');

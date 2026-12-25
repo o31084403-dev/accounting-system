@@ -226,12 +226,15 @@
     // تسجيل عملية في سجل النشاط الكامل
     function logActivity(actionType, moduleName, description, meta = null) {
         const data = getDb();
+        const auth = global.AccountingApp.Auth;
+        const user = auth && typeof auth.currentUser === 'function' ? auth.currentUser() : null;
         data.activityLog.unshift({
             id: generateId('log'),
             timestamp: new Date().toISOString(),
             actionType,
             moduleName,
             description,
+            user: user ? (user.name || user.username) : null,
             meta
         });
         // الاحتفاظ بآخر 1000 عملية لضمان عدم تضخم التخزين المحلي
