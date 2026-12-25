@@ -7,6 +7,23 @@
     <!-- ملفات التنسيق الأساسية وتنسيقات الطباعة -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/print.css" media="print">
+    <!-- حماية الصفحة: إعادة التوجيه لصفحة تسجيل الدخول قبل رسم أي محتوى -->
+    <script>
+        (function () {
+            try {
+                var store = JSON.parse(localStorage.getItem('smart_accounting_auth_v1') || 'null');
+                var session = store && store.session;
+                var validUser = session && store.users && store.users.some(function (u) {
+                    return u.id === session.userId && u.active;
+                });
+                if (!session || !session.userId || !session.expiresAt || new Date(session.expiresAt).getTime() <= Date.now() || !validUser) {
+                    location.replace('login.html');
+                }
+            } catch (e) {
+                location.replace('login.html');
+            }
+        })();
+    </script>
 </head>
 <body>
     <!-- الحاوية الرئيسية للتطبيق -->
@@ -113,16 +130,32 @@
                         <span class="nav-icon" data-icon="history"></span>
                         <span>سجل النشاط</span>
                     </button>
+                    <button type="button" class="nav-item" data-route="users" data-admin-only="true">
+                        <span class="nav-icon" data-icon="shield"></span>
+                        <span>المستخدمون والصلاحيات</span>
+                    </button>
                 </div>
             </nav>
 
             <!-- تذييل القائمة الجانبية -->
             <div class="sidebar-footer">
-                <div class="storage-indicator">
-                    <span class="status-dot"></span>
-                    <span>حفظ محلي نشط</span>
+                <div class="sidebar-footer-row">
+                    <div class="storage-indicator">
+                        <span class="status-dot"></span>
+                        <span>حفظ محلي نشط</span>
+                    </div>
+                    <span id="sidebarCurrency" class="currency-pill">EGP</span>
                 </div>
-                <span id="sidebarCurrency" class="currency-pill">EGP</span>
+                <div class="sidebar-user" id="sidebarUser">
+                    <button type="button" class="user-chip" id="userChipBtn" title="تغيير كلمة المرور">
+                        <span class="user-avatar" id="userAvatar">؟</span>
+                        <span class="user-meta">
+                            <strong id="userChipName">—</strong>
+                            <span id="userChipRole">—</span>
+                        </span>
+                    </button>
+                    <button type="button" class="icon-btn user-logout-btn" id="logoutBtn" title="تسجيل الخروج" aria-label="تسجيل الخروج"></button>
+                </div>
             </div>
         </aside>
 
@@ -193,6 +226,7 @@
 
     <!-- ملفات الجافاسكريبت مرتبة حسب الاعتمادية -->
     <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/accounting.js"></script>
     <script src="js/charts.js"></script>
@@ -208,6 +242,7 @@
     <script src="js/modules/reports.js"></script>
     <script src="js/modules/comparisons.js"></script>
     <script src="js/modules/settings.js"></script>
+    <script src="js/modules/users.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
